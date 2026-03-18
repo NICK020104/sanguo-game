@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>三国：乱世人生</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f5f5f5;
+    }
+    h1 {
+      background: #222;
+      color: white;
+      padding: 10px;
+    }
+    .box {
+      background: white;
+      margin: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.2);
+    }
+    button {
+      margin: 5px;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      background: #333;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<h1>三国：乱世人生</h1>
+
+<div class="box">
+  <p id="info"></p>
+  <p id="city"></p>
+</div>
+
+<div class="box">
+  <button onclick="train()">练武</button>
+  <button onclick="work()">赚钱</button>
+  <button onclick="recruit()">招募武将</button>
+  <button onclick="battle()">战斗</button>
+  <button onclick="changeCity()">换城市</button>
+  <button onclick="event()">随机事件</button>
+</div>
+
+<script>
+let cities = ["洛阳", "成都", "建业"];
+
+let player = {
+  strength: 10,
+  money: 100,
+  city: "洛阳",
+  team: []
+};
+
+let generals = [
+  {name: "赵云", strength: 30, cost: 100},
+  {name: "关羽", strength: 40, cost: 150},
+  {name: "吕布", strength: 60, cost: 300}
+];
+
+function update() {
+  let teamNames = player.team.map(g => g.name).join(", ");
+  document.getElementById("info").innerText =
+    "武力：" + player.strength +
+    " | 金钱：" + player.money +
+    " | 队伍：" + (teamNames || "无");
+
+  document.getElementById("city").innerText =
+    "📍 当前城市：" + player.city;
+}
+
+function train() {
+  player.strength += 2;
+  update();
+}
+
+function work() {
+  let earn = Math.floor(Math.random()*30)+10;
+  player.money += earn;
+  alert("赚了 " + earn + " 金");
+  update();
+}
+
+function recruit() {
+  let g = generals[Math.floor(Math.random()*generals.length)];
+
+  if (player.team.length >= 3) {
+    alert("队伍已满！");
+    return;
+  }
+
+  if (player.money >= g.cost) {
+    player.money -= g.cost;
+    player.team.push(g);
+    alert("成功招募：" + g.name);
+  } else {
+    alert("钱不够！");
+  }
+
+  update();
+}
+
+function battle() {
+  let enemy = Math.floor(Math.random()*80)+20;
+
+  let teamPower = player.team.reduce((sum,g)=>sum+g.strength,0);
+  let total = player.strength + teamPower;
+
+  if (total > enemy) {
+    let reward = Math.floor(Math.random()*100)+50;
+    alert("胜利！获得 " + reward + " 金");
+    player.money += reward;
+  } else {
+    alert("失败！损失50金");
+    player.money -= 50;
+  }
+
+  update();
+}
+
+function changeCity() {
+  let c = cities[Math.floor(Math.random()*cities.length)];
+  player.city = c;
+  alert("你来到了 " + c);
+  update();
+}
+
+function event() {
+  let r = Math.random();
+
+  if (r < 0.3) {
+    alert("遇到贵人！获得100金");
+    player.money += 100;
+  } else if (r < 0.6) {
+    alert("被埋伏！损失80金");
+    player.money -= 80;
+  } else {
+    alert("名声提升！更容易招募武将（隐藏加成）");
+  }
+
+  update();
+}
+
+update();
+</script>
+
+</body>
+</html>
